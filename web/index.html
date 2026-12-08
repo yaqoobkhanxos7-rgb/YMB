@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VR ORGANISATION — Player Arena</title>
+<style>
+  :root {
+    --bg: #070B19;
+    --surface: #0D1429;
+    --card: #121B36;
+    --border: #22315C;
+    --cyan: #22D3EE;
+    --gold: #FACC15;
+    --emerald: #10B981;
+    --crimson: #FB7185;
+    --violet: #A78BFA;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 78px; }
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(13, 20, 41, 0.96); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border); padding: 12px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand h1 { font-size: 1.05rem; letter-spacing: 1px; color: var(--cyan); }
+  .balances { display: flex; gap: 12px; font-size: 0.85rem; margin-top: 2px; font-weight: 700; }
+  .coin-b { color: var(--gold); }
+  .pts-b { color: var(--cyan); }
+  .hdr-actions { display: flex; gap: 8px; align-items: center; }
+  .icon-btn {
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    border-radius: 10px; padding: 8px 10px; cursor: pointer; font-size: 0.9rem; min-height: 40px;
+  }
+  .icon-btn:hover { border-color: var(--cyan); }
+  main { max-width: 860px; margin: 0 auto; padding: 16px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+    padding: 16px; margin-bottom: 14px; transition: transform .18s ease, border-color .18s ease;
+  }
+  .card.cyan { border-color: rgba(34,211,238,.5); }
+  .card.gold { border-color: rgba(250,204,21,.6); background: linear-gradient(135deg, #07221B, #121B36); }
+  .hero {
+    background: radial-gradient(circle at top right, rgba(34,211,238,.2), transparent 55%),
+                linear-gradient(135deg, #0E1733, #080E20);
+    border: 1px solid rgba(250,204,21,.45); border-radius: 20px; padding: 20px; margin-bottom: 16px;
+  }
+  .hero h2 { font-size: 1.45rem; margin: 6px 0; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .btn {
+    border: none; border-radius: 12px; padding: 11px 16px; font-weight: 700;
+    cursor: pointer; font-size: 0.9rem; transition: transform .12s ease; min-height: 44px;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-gold { background: var(--gold); color: #070B19; }
+  .btn-cyan { background: var(--cyan); color: #070B19; }
+  .btn-emerald { background: var(--emerald); color: #070B19; }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 560px) { .grid-3 { grid-template-columns: 1fr; } }
+  .clickable { cursor: pointer; }
+  .clickable:hover { transform: translateY(-2px); border-color: var(--cyan); }
+  .badge {
+    display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 3px 8px;
+    border-radius: 6px; background: rgba(34,211,238,.16); color: var(--cyan); margin-bottom: 6px;
+  }
+  .badge.gold { background: rgba(250,204,21,.2); color: var(--gold); }
+  .muted { color: var(--muted); font-size: 0.88rem; }
+  nav.bottom {
+    position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface);
+    border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 4px; z-index: 20;
+  }
+  .nav-item {
+    background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.82rem;
+    padding: 6px 12px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .nav-item.active { color: var(--cyan); background: rgba(34,211,238,.12); font-weight: 700; }
+  .hidden { display: none !important; }
+  input[type="text"], input[type="email"] {
+    width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); margin-top: 6px;
+  }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip {
+    padding: 7px 12px; border-radius: 20px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); cursor: pointer; font-size: 0.84rem;
+  }
+  .chip.active { border-color: var(--cyan); background: rgba(34,211,238,.18); color: var(--cyan); font-weight: 700; }
+  svg.mills-board {
+    width: 100%; max-width: 420px; aspect-ratio: 1/1; display: block; margin: 12px auto;
+    background: radial-gradient(circle, #132145, #0B1226); border-radius: 20px; border: 1.5px solid rgba(34,211,238,.45);
+  }
+  .node-hit { cursor: pointer; transition: r .18s ease; }
+  .ttt-grid { display: grid; grid-template-columns: repeat(3, 84px); gap: 10px; justify-content: center; margin: 16px 0; }
+  .ttt-cell {
+    height: 84px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px;
+    font-size: 2rem; font-weight: 800; color: var(--cyan); cursor: pointer;
+  }
+  .mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 380px; margin: 14px auto; }
+  .mem-tile {
+    aspect-ratio: 1/1; background: #1E294A; border: 1.5px solid var(--border); border-radius: 12px;
+    color: var(--text); font-size: 1.4rem; font-weight: 700; cursor: pointer;
+  }
+  .mem-tile.open { background: var(--surface); border-color: var(--cyan); color: var(--cyan); }
+  .mem-tile.done { background: #0B2E26; border-color: var(--emerald); color: var(--emerald); }
+  #toast {
+    position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%);
+    background: var(--card); border: 1px solid var(--cyan); color: var(--text);
+    padding: 10px 16px; border-radius: 12px; z-index: 40; font-size: 0.9rem; display: none;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>VR ORGANISATION</h1>
+    <div class="balances">
+      <span class="coin-b">🪙 <span id="hdr-coins">0</span> C</span>
+      <span class="pts-b">⭐ <span id="hdr-pts">0</span> Pts</span>
+    </div>
+  </div>
+  <div class="hdr-actions">
+    <button class="icon-btn" id="btn-lang" onclick="openLangModal()" title="Language">🌐 <span id="hdr-lang-code">EN</span></button>
+    <button class="icon-btn" id="btn-bgm" onclick="toggleBgm()">▶️</button>
+    <button class="icon-btn" id="btn-mute" onclick="toggleMute()">🔊</button>
+  </div>
+</header>
+
+<main>
+  <!-- HOME ARENA -->
+  <section id="view-home">
+    <div class="hero">
+      <div class="muted" id="hero-welcome">WELCOME BACK, GUEST PLAYER</div>
+      <h2>VR ORGANISATION</h2>
+      <div style="color:var(--gold)" id="hero-sub">Free Play Arena • Mills & Cyber Arcade</div>
+      <div class="btn-row">
+        <button class="btn btn-gold" onclick="claimDaily()" id="btn-daily">🎁 Daily +50</button>
+        <button class="btn btn-cyan" onclick="showTab('deposit')" id="btn-go-deposit">Deposit / Free Coins</button>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:14px">
+      <div class="card cyan clickable" onclick="showTab('deposit')">
+        <div class="muted" id="lbl-coins-cap">GAME COINS</div>
+        <div style="font-size:1.6rem;font-weight:800;color:var(--gold)" id="card-coins">0</div>
+      </div>
+      <div class="card cyan clickable" onclick="showTab('deposit')">
+        <div class="muted" id="lbl-pts-cap">REWARD PTS</div>
+        <div style="font-size:1.6rem;font-weight:800;color:var(--cyan)" id="card-pts">0</div>
+      </div>
+    </div>
+
+    <div class="card cyan clickable" onclick="openMills(false)">
+      <span class="badge" id="badge-free">FREE PLAY + NORMAL</span>
+      <h3 id="mills-title">Mills (Nine Men's Morris)</h3>
+      <p class="muted" id="mills-desc">Smart AI, 2-Player Duel & animated pieces on a 24-point board.</p>
+    </div>
+
+    <div class="card gold clickable" onclick="openMills(true)">
+      <span class="badge gold" id="badge-vip">VIP GOLD LOUNGE</span>
+      <h3 id="mills-vip-title">Mills VIP Championship</h3>
+      <p style="color:var(--emerald);font-size:.9rem" id="mills-vip-desc">Luxury Emerald Audio • 2x Reward Points • High-Stakes & Free Practice</p>
+    </div>
+
+    <h3 style="margin:16px 0 10px;color:var(--violet)" id="arcade-hdr">NEON ONLINE ARCADE GAMES</h3>
+    <div class="grid-3">
+      <div class="card cyan clickable" onclick="openArcade('ttt')">
+        <h4>Tic-Tac-Toe</h4><p class="muted">Royal 3x3</p>
+      </div>
+      <div class="card cyan clickable" onclick="openArcade('dice')">
+        <h4>Dice Duel</h4><p class="muted">2D6 Arena</p>
+      </div>
+      <div class="card cyan clickable" onclick="openArcade('mem')">
+        <h4>Memory Grid</h4><p class="muted">Cyber 4x3</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEPOSIT / WALLET -->
+  <section id="view-deposit" class="hidden">
+    <div class="card gold">
+      <h3 id="wallet-hdr">VR WALLET & DEPOSIT CENTER</h3>
+      <p class="muted" style="margin-top:6px" id="deposit-desc">Select a Free Coin Request or Deposit Coin Package and attach your screenshot. Coins are credited after verification.</p>
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="redeemPoints()" id="btn-redeem">Redeem 100 Pts → 50 Coins</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 id="deposit-pkgs-title">Deposit Packages</h3>
+      <div class="chip-row" id="pkg-chips"></div>
+      <input type="text" id="dep-ref" placeholder="Transaction ID / Message">
+      <div style="margin-top:10px">
+        <input type="file" id="dep-file" accept="image/*" style="color:var(--muted)">
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-emerald" onclick="submitDeposit()" id="btn-submit-dep">Submit Request</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4 id="req-list-title">Your Requests</h4>
+      <div id="dep-list" class="muted" style="margin-top:8px">No requests yet.</div>
+    </div>
+  </section>
+
+  <!-- MILLS GAME -->
+  <section id="view-mills" class="hidden">
+    <div class="card cyan">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div>
+          <h3 id="mills-mode-title">MILLS ARENA</h3>
+          <div class="muted" id="mills-status">Place your piece (You: Cyan)</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <select id="mills-opponent" class="icon-btn" onchange="resetMills()">
+            <option value="ai">Smart AI</option>
+            <option value="pvp">2-Player Duel</option>
+          </select>
+          <button class="btn btn-outline" onclick="resetMills()" id="btn-rematch">Rematch</button>
+          <button class="btn btn-outline" onclick="showTab('home')">Back</button>
+        </div>
+      </div>
+      <div class="chip-row" id="mills-stakes"></div>
+      <svg class="mills-board" id="mills-svg" viewBox="0 0 400 400"></svg>
+    </div>
+  </section>
+
+  <!-- ARCADE MINI GAMES -->
+  <section id="view-arcade" class="hidden">
+    <div class="card cyan">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 id="arcade-title">Arcade Game</h3>
+        <button class="btn btn-outline" onclick="showTab('home')">Back</button>
+      </div>
+      <div id="arcade-body" style="text-align:center;margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="view-settings" class="hidden">
+    <div class="card cyan">
+      <h3 id="acc-name">Guest Player</h3>
+      <div class="muted" id="acc-email">Guest Account (Instant Play Active)</div>
+      <div class="btn-row">
+        <button class="btn btn-cyan" onclick="linkGmail()" id="btn-link-gmail">Add / Switch Gmail</button>
+        <button class="btn btn-outline" onclick="switchGuest()" id="btn-guest-mode">Guest Mode</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 id="lang-sec-title">App Language</h3>
+      <div class="chip-row" id="settings-langs"></div>
+    </div>
+
+    <div class="card">
+      <h3 id="audio-sec-title">Audio Settings</h3>
+      <div style="margin-top:10px">
+        <label>🎵 Music Volume: <span id="vol-bgm-lbl">65%</span></label>
+        <input type="range" min="0" max="100" value="65" style="width:100%" oninput="setBgmVol(this.value)">
+      </div>
+      <div style="margin-top:10px">
+        <label>🔊 SFX Volume: <span id="vol-sfx-lbl">85%</span></label>
+        <input type="range" min="0" max="100" value="85" style="width:100%" oninput="setSfxVol(this.value)">
+      </div>
+      <p class="muted" style="margin-top:10px">Synthesized Web Audio (CC0 1.0 Public Domain • VR Studio Synth Engine)</p>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom">
+  <button class="nav-item active" id="nav-home" onclick="showTab('home')">🏠 <span id="lbl-nav-home">Arena</span></button>
+  <button class="nav-item" id="nav-deposit" onclick="showTab('deposit')">💳 <span id="lbl-nav-dep">Deposit</span></button>
+  <button class="nav-item" id="nav-mills" onclick="openMills(false)">♟️ <span id="lbl-nav-mills">Mills</span></button>
+  <button class="nav-item" id="nav-settings" onclick="showTab('settings')">⚙️ <span id="lbl-nav-set">Settings</span></button>
+</nav>
+
+<div id="toast"></div>
+
+<script>
+// --- Persistence & State (Direct Guest Entry) ---
+const STORE_KEY = 'vr_org_player_web_v1';
+let state = JSON.parse(localStorage.getItem(STORE_KEY) || 'null') || {
+  name: 'Guest Player',
+  email: 'guest',
+  coins: 0,
+  points: 0,
+  lang: 'en',
+  lastDaily: 0,
+  requests: [],
+  bgmVol: 0.65,
+  sfxVol: 0.85
+};
+function save() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); renderHeader(); }
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.display = 'block';
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.style.display = 'none', 2600);
+}
+
+// --- Multi-Language + RTL ---
+const LANGS = {
+  en: { name:'English', rtl:false, arena:'Arena', deposit:'Deposit', mills:'Mills', settings:'Settings', welcome:'WELCOME BACK,', heroSub:'Free Play Arena • Mills & Cyber Arcade', daily:'Daily +50', depBtn:'Deposit / Free Coins', coins:'GAME COINS', pts:'REWARD PTS', freeBadge:'FREE PLAY + NORMAL', millsT:"Mills (Nine Men's Morris)", millsD:'Smart AI, 2-Player Duel & animated pieces on a 24-point board.', vipBadge:'VIP GOLD LOUNGE', vipT:'Mills VIP Championship', vipD:'Luxury Emerald Audio • 2x Reward Points • High-Stakes & Free Practice', arcade:'NEON ONLINE ARCADE GAMES', guest:'Guest Account (Instant Play Active)', addGmail:'Add / Switch Gmail', guestBtn:'Guest Mode', langTitle:'App Language', audioTitle:'Audio Settings', rematch:'Rematch' },
+  ur: { name:'اردو', rtl:true, arena:'ارینا', deposit:'ڈپازٹ', mills:'ملز گیم', settings:'سیٹنگز', welcome:'خوش آمدید،', heroSub:'فری پلے ارینا • ملز اور سائبر آرکیڈ', daily:'روزانہ +50', depBtn:'ڈپازٹ / فری کوائنز', coins:'گیم کوائنز', pts:'ریوارڈ پوائنٹس', freeBadge:'فری پلے + نارمل', millsT:'ملز (نائن مینز مورس)', millsD:'اسمارٹ اے آئی، دو کھلاڑی اور اینیمیٹڈ گیم پیسز۔', vipBadge:'وی آئی پی گولڈ لاؤنج', vipT:'ملز وی آئی پی چیمپئن شپ', vipD:'لگژری میوزک • دگنے پوائنٹس • فری پریکٹس', arcade:'نیون آن لائن آرکیڈ گیمز', guest:'گیسٹ اکاؤنٹ (فوری پلے فعال)', addGmail:'جی میل شامل / تبدیل کریں', guestBtn:'گیسٹ موڈ', langTitle:'ایپ کی زبان', audioTitle:'آڈیو سیٹنگز', rematch:'دوبارہ میچ' },
+  hi: { name:'हिन्दी', rtl:false, arena:'अखाड़ा', deposit:'डिपॉज़िट', mills:'मिल्स गेम', settings:'सेटिंग्स', welcome:'वापसी पर स्वागत है,', heroSub:'फ्री प्ले अखाड़ा • मिल्स और साइबर आर्केड', daily:'दैनिक +50', depBtn:'डिपॉज़िट / फ्री कॉइन्स', coins:'गेम कॉइन्स', pts:'रिवॉर्ड पॉइंट्स', freeBadge:'फ्री प्ले + नॉर्मल', millsT:'मिल्स (नाइन मेन्स मॉरिस)', millsD:'AI चैलेंजर, 2-प्लेयर ड्यूल और एनिमेटेड गोटियां।', vipBadge:'VIP गोल्ड लाउंज', vipT:'मिल्स VIP चैंपियनशिप', vipD:'लक्ज़री ऑडियो • 2x रिवॉर्ड पॉइंट्स • फ्री प्रैक्टिस', arcade:'नियॉन ऑनलाइन आर्केड गेम्स', guest:'गेस्ट अकाउंट (तुरंत प्ले चालू)', addGmail:'जीमेल जोड़ें / बदलें', guestBtn:'गेस्ट मोड', langTitle:'ऐप भाषा', audioTitle:'ऑडियो सेटिंग्स', rematch:'रीमैच' },
+  fa: { name:'فارسی', rtl:true, arena:'میدان', deposit:'واریز', mills:'دوز', settings:'تنظیمات', welcome:'خوش آمدید،', heroSub:'میدان بازی رایگان • دوز و آرکید سایبری', daily:'روزانه +50', depBtn:'واریز / سکه رایگان', coins:'سکه‌های بازی', pts:'امتیاز جایزه', freeBadge:'بازی رایگان + عادی', millsT:'دوز حرفه‌ای', millsD:'حریف هوشمند، دو نفره و مهره‌های متحرک.', vipBadge:'سالن طلایی VIP', vipT:'قهرمانی VIP دوز', vipD:'موسیقی لوکس • ۲ برابر امتیاز • تمرین رایگان', arcade:'بازی‌های آرکید نئونی', guest:'حساب مهمان (بازی فوری فعال)', addGmail:'افزودن / تغییر جیمیل', guestBtn:'حالت مهمان', langTitle:'زبان برنامه', audioTitle:'تنظیمات صدا', rematch:'بازی مجدد' },
+  ps: { name:'پښتو', rtl:true, arena:'میدان', deposit:'زېرمه', mills:'میلز لوبه', settings:'تنظیمات', welcome:'ښه راغلاست،', heroSub:'وړیا لوبغالی • میلز او سایبر آرکیډ', daily:'ورځنی +50', depBtn:'زېرمه / وړیا سکې', coins:'د لوبې سکې', pts:'انعامي پوائنټونه', freeBadge:'وړیا لوبه + عادي', millsT:'میلز لوبه', millsD:'هوښیار AI، دوه لوبغاړي او انیمیشن مهرې.', vipBadge:'VIP زرین لاونج', vipT:'د میلز VIP اتلولي', vipD:'خاص غږ • دوه چنده پوائنټونه • وړیا تمرین', arcade:'نیون آنلاین آرکیډ لوبې', guest:'مېلمه حساب (سملاسي لوبه فعاله)', addGmail:'جیمیل اضافه / بدل کړئ', guestBtn:'مېلمه حالت', langTitle:'د اپلیکیشن ژبه', audioTitle:'د غږ تنظیمات', rematch:'بیا لوبه' },
+  ar: { name:'العربية', rtl:true, arena:'الساحة', deposit:'إيداع', mills:'ميلز', settings:'الإعدادات', welcome:'مرحباً،', heroSub:'ساحة اللعب المجاني • ميلز وأركيد', daily:'يومي +50', depBtn:'إيداع / عملات مجانية', coins:'عملات اللعب', pts:'نقاط المكافأة', freeBadge:'مجاني + عادي', millsT:'ميلز الاستراتيجية', millsD:'ذكاء اصطناعي ولاعبين مع رسوم متحركة.', vipBadge:'صالة VIP الذهبية', vipT:'بطولة ميلز VIP', vipD:'موسيقى فاخرة • ضعف النقاط', arcade:'ألعاب الأركيد', guest:'حساب ضيف (لعب فوري)', addGmail:'ربط / تبديل جيميل', guestBtn:'وضع الضيف', langTitle:'لغة التطبيق', audioTitle:'إعدادات الصوت', rematch:'إعادة' },
+  tr: { name:'Türkçe', rtl:false, arena:'Arena', deposit:'Yatır', mills:'Mills', settings:'Ayarlar', welcome:'HOŞ GELDİN,', heroSub:'Ücretsiz Arena • Mills & Siber Arkad', daily:'Günlük +50', depBtn:'Yatır / Ücretsiz Jeton', coins:'OYUN JETONU', pts:'ÖDÜL PUANI', freeBadge:'ÜCRETSİZ + NORMAL', millsT:'Mills Strateji', millsD:'Yapay Zeka ve 2 Oyuncu modu.', vipBadge:'VIP ALTIN SALON', vipT:'Mills VIP Şampiyonası', vipD:'Lüks Ses • 2x Ödül Puanı', arcade:'NEON ARKAD OYUNLAR', guest:'Misafir Hesabı (Anında Oyun)', addGmail:'Gmail Ekle / Değiştir', guestBtn:'Misafir Modu', langTitle:'Uygulama Dili', audioTitle:'Ses Ayarları', rematch:'Rövanş' },
+  bn: { name:'বাংলা', rtl:false, arena:'অ্যারেনা', deposit:'ডিপোজিট', mills:'মিলস', settings:'সেটিংস', welcome:'স্বাগতম,', heroSub:'ফ্রি প্লে অ্যারেনা • মিলস ও আর্কেড', daily:'দৈনিক +50', depBtn:'ডিপোজিট / ফ্রি কয়েন', coins:'গেম কয়েন', pts:'রিওয়ার্ড পয়েন্ট', freeBadge:'ফ্রি প্লে + নরমাল', millsT:'মিলস স্ট্র্যাটেজি', millsD:'স্মার্ট এআই এবং ২-প্লেয়ার ডুয়েল।', vipBadge:'VIP গোল্ড লাউঞ্জ', vipT:'মিলস VIP চ্যাম্পিয়নশিপ', vipD:'লাক্সারি অডিও • ২x পয়েন্ট', arcade:'নিয়ন আর্কেড গেমস', guest:'গেস্ট অ্যাকাউন্ট (তাৎক্ষণিক প্লে)', addGmail:'জিমেইল যোগ / বদলান', guestBtn:'গেস্ট মোড', langTitle:'অ্যাপের ভাষা', audioTitle:'অডিও সেটিংস', rematch:'রিমেচ' }
+};
+
+function applyLanguage(code) {
+  state.lang = LANGS[code] ? code : 'en';
+  save();
+  const L = LANGS[state.lang];
+  document.documentElement.dir = L.rtl ? 'rtl' : 'ltr';
+  document.documentElement.lang = state.lang;
+  document.getElementById('hdr-lang-code').textContent = state.lang.toUpperCase();
+  document.getElementById('lbl-nav-home').textContent = L.arena;
+  document.getElementById('lbl-nav-dep').textContent = L.deposit;
+  document.getElementById('lbl-nav-mills').textContent = L.mills;
+  document.getElementById('lbl-nav-set').textContent = L.settings;
+  document.getElementById('hero-welcome').textContent = `${L.welcome} ${state.name.toUpperCase()}`;
+  document.getElementById('hero-sub').textContent = L.heroSub;
+  document.getElementById('btn-daily').textContent = `🎁 ${L.daily}`;
+  document.getElementById('btn-go-deposit').textContent = L.depBtn;
+  document.getElementById('lbl-coins-cap').textContent = L.coins;
+  document.getElementById('lbl-pts-cap').textContent = L.pts;
+  document.getElementById('badge-free').textContent = L.freeBadge;
+  document.getElementById('mills-title').textContent = L.millsT;
+  document.getElementById('mills-desc').textContent = L.millsD;
+  document.getElementById('badge-vip').textContent = L.vipBadge;
+  document.getElementById('mills-vip-title').textContent = L.vipT;
+  document.getElementById('mills-vip-desc').textContent = L.vipD;
+  document.getElementById('arcade-hdr').textContent = L.arcade;
+  document.getElementById('btn-link-gmail').textContent = L.addGmail;
+  document.getElementById('btn-guest-mode').textContent = L.guestBtn;
+  document.getElementById('lang-sec-title').textContent = L.langTitle;
+  document.getElementById('audio-sec-title').textContent = L.audioTitle;
+  document.getElementById('btn-rematch').textContent = L.rematch;
+  renderLangChips();
+  renderHeader();
+}
+
+function renderLangChips() {
+  const wrap = document.getElementById('settings-langs');
+  wrap.innerHTML = Object.entries(LANGS).map(([code, info]) =>
+    `<button class="chip ${state.lang===code?'active':''}" onclick="sfx('click');applyLanguage('${code}')">${info.name}</button>`
+  ).join('');
+}
+
+function openLangModal() {
+  showTab('settings');
+  toast('Select Language below');
+}
+
+// --- Web Audio API Synthesizer (Browser Safe + Gapless Loop) ---
+let audioCtx = null, bgmPlaying = false, muted = false, bgmTimer = null, bgmChannel = 'home';
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+function playTone(freq, dur, type='sine', vol=0.2) {
+  if (muted) return;
+  ensureAudio();
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol * state.sfxVol, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(); o.stop(audioCtx.currentTime + dur);
+}
+function sfx(kind) {
+  if (kind==='click') playTone(640, .06, 'sine', .16);
+  else if (kind==='p1') playTone(523, .11, 'triangle', .24);
+  else if (kind==='p2') playTone(311, .11, 'triangle', .24);
+  else if (kind==='mill') { playTone(523,.12,'sine',.28); setTimeout(()=>playTone(659,.14,'sine',.28),90); setTimeout(()=>playTone(784,.22,'sine',.3),180); }
+  else if (kind==='win') { [523,659,784,1046].forEach((f,i)=>setTimeout(()=>playTone(f,.2,'triangle',.28),i*100)); }
+  else if (kind==='lose') { [392,349,293].forEach((f,i)=>setTimeout(()=>playTone(f,.22,'sawtooth',.16),i*140)); }
+  else if (kind==='bad') playTone(160, .18, 'sawtooth', .2);
+}
+function startBgmLoop() {
+  clearInterval(bgmTimer);
+  if (!bgmPlaying || muted) return;
+  const scales = {
+    home: [220, 261.6, 329.6, 392, 329.6, 261.6],
+    normal: [196, 246.9, 293.6, 392, 293.6, 246.9],
+    vip: [174.6, 220, 261.6, 349.2, 440, 349.2],
+    arcade: [261.6, 329.6, 392, 523.2, 392, 329.6]
+  };
+  let idx = 0;
+  bgmTimer = setInterval(() => {
+    if (!bgmPlaying || muted) return;
+    ensureAudio();
+    const notes = scales[bgmChannel] || scales.home;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = bgmChannel==='arcade' ? 'triangle' : 'sine';
+    o.frequency.value = notes[idx++ % notes.length];
+    g.gain.setValueAtTime(0.08 * state.bgmVol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.55);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + 0.55);
+  }, 520);
+}
+function toggleBgm() {
+  bgmPlaying = !bgmPlaying;
+  document.getElementById('btn-bgm').textContent = bgmPlaying ? '⏸️' : '▶️';
+  if (bgmPlaying) { ensureAudio(); startBgmLoop(); } else clearInterval(bgmTimer);
+}
+function toggleMute() {
+  muted = !muted;
+  document.getElementById('btn-mute').textContent = muted ? '🔇' : '🔊';
+  if (!muted && bgmPlaying) startBgmLoop();
+}
+function setBgmVol(v) { state.bgmVol = v/100; document.getElementById('vol-bgm-lbl').textContent = v+'%'; save(); }
+function setSfxVol(v) { state.sfxVol = v/100; document.getElementById('vol-sfx-lbl').textContent = v+'%'; save(); sfx('click'); }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) clearInterval(bgmTimer);
+  else if (bgmPlaying && !muted) startBgmLoop();
+});
+
+// --- Navigation & Wallet ---
+function showTab(tab) {
+  sfx('click');
+  ['home','deposit','mills','arcade','settings'].forEach(t => {
+    document.getElementById('view-'+t).classList.toggle('hidden', t!==tab);
+  });
+  ['home','deposit','mills','settings'].forEach(t => {
+    const el = document.getElementById('nav-'+t);
+    if (el) el.classList.toggle('active', t===tab);
+  });
+  if (tab==='home') bgmChannel = 'home';
+  if (bgmPlaying) startBgmLoop();
+}
+
+function renderHeader() {
+  document.getElementById('hdr-coins').textContent = state.coins;
+  document.getElementById('hdr-pts').textContent = state.points;
+  document.getElementById('card-coins').textContent = state.coins;
+  document.getElementById('card-pts').textContent = state.points;
+  document.getElementById('acc-name').textContent = state.name;
+  const L = LANGS[state.lang] || LANGS.en;
+  document.getElementById('acc-email').textContent = state.email==='guest' ? L.guest : state.email;
+  document.getElementById('hero-welcome').textContent = `${L.welcome} ${state.name.toUpperCase()}`;
+}
+
+function claimDaily() {
+  const now = Date.now();
+  if (now - state.lastDaily < 20*3600*1000) { sfx('bad'); toast('Daily reward already claimed today!'); return; }
+  state.lastDaily = now; state.coins += 50; state.points += 25; save();
+  sfx('win'); toast('+50 Coins & +25 Reward Pts!');
+}
+
+function redeemPoints() {
+  if (state.points < 100) { sfx('bad'); toast('Need 100 Reward Pts'); return; }
+  state.points -= 100; state.coins += 50; save(); sfx('win'); toast('Redeemed 100 Pts -> +50 Coins!');
+}
+
+function linkGmail() {
+  const name = prompt('Display Name:', state.name === 'Guest Player' ? '' : state.name);
+  if (!name || name.trim().length < 2) return;
+  const mail = prompt('Enter @gmail.com address:');
+  if (!mail || !mail.trim().toLowerCase().endsWith('@gmail.com')) { sfx('bad'); toast('Valid @gmail.com required'); return; }
+  state.name = name.trim(); state.email = mail.trim().toLowerCase(); save();
+  sfx('win'); toast('Gmail linked: ' + state.email);
+}
+function switchGuest() { state.name = 'Guest Player'; state.email = 'guest'; save(); sfx('click'); toast('Switched to Guest Mode'); }
+
+const PACKAGES = [
+  { id:'free', label:'Free Request (+100 C)', coins:100 },
+  { id:'s250', label:'Starter (+250 C)', coins:250 },
+  { id:'p500', label:'Pro (+500 C)', coins:500 },
+  { id:'v5000', label:'VIP Vault (+5000 C)', coins:5000 }
+];
+let selPkg = PACKAGES[0];
+function renderPackages() {
+  document.getElementById('pkg-chips').innerHTML = PACKAGES.map(p =>
+    `<button class="chip ${selPkg.id===p.id?'active':''}" onclick="selPkg=PACKAGES.find(x=>x.id==='${p.id}');sfx('click');renderPackages()">${p.label}</button>`
+  ).join('');
+  document.getElementById('dep-list').innerHTML = state.requests.length ? state.requests.map(r =>
+    `<div style="padding:8px 0;border-bottom:1px solid var(--border)"><strong>${r.pkg}</strong> • ${r.ref} • <span style="color:var(--gold)">${r.status}</span></div>`
+  ).join('') : 'No requests yet.';
+}
+function submitDeposit() {
+  const ref = document.getElementById('dep-ref').value.trim() || 'Submitted';
+  state.requests.unshift({ pkg: selPkg.label, ref, status: 'PENDING ADMIN APPROVAL' });
+  document.getElementById('dep-ref').value = '';
+  save(); renderPackages(); sfx('mill'); toast('Request saved as PENDING!');
+}
+
+// --- Full Nine Men's Morris (Mills) Engine ---
+const COORDS = [
+  [35,35],[200,35],[365,35],[90,90],[200,90],[310,90],[145,145],[200,145],[255,145],
+  [35,200],[90,200],[145,200],[255,200],[310,200],[365,200],
+  [145,255],[200,255],[255,255],[90,310],[200,310],[310,310],[35,365],[200,365],[365,365]
+];
+const EDGES = [
+  [0,1],[1,2],[3,4],[4,5],[6,7],[7,8],[9,10],[10,11],[12,13],[13,14],[15,16],[16,17],[18,19],[19,20],[21,22],[22,23],
+  [0,9],[9,21],[3,10],[10,18],[6,11],[11,15],[1,4],[4,7],[16,19],[19,22],[8,12],[12,17],[5,13],[13,20],[2,14],[14,23]
+];
+const MILLS = [
+  [0,1,2],[3,4,5],[6,7,8],[9,10,11],[12,13,14],[15,16,17],[18,19,20],[21,22,23],
+  [0,9,21],[3,10,18],[6,11,15],[1,4,7],[16,19,22],[8,12,17],[5,13,20],[2,14,23]
+];
+const ADJ = Array.from({length:24},(_,i)=>EDGES.filter(e=>e[0]===i||e[1]===i).map(e=>e[0]===i?e[1]:e[0]));
+let millsVip = false, millsStake = 0, mState = null;
+
+function openMills(vip) {
+  millsVip = vip; bgmChannel = vip ? 'vip' : 'normal';
+  showTab('mills');
+  document.getElementById('mills-mode-title').textContent = vip ? 'MILLS VIP LOUNGE' : 'MILLS ARENA';
+  renderMillsStakes(); resetMills();
+}
+function renderMillsStakes() {
+  const stakes = millsVip ? [0,500,1000] : [0,25,100];
+  document.getElementById('mills-stakes').innerHTML = stakes.map(s =>
+    `<button class="chip ${millsStake===s?'active':''}" onclick="if(${s}<=state.coins){millsStake=${s};sfx('click');renderMillsStakes();}else{sfx('bad');toast('Not enough coins')}">${s===0?'FREE':s+' Coins'}</button>`
+  ).join('');
+}
+function resetMills() {
+  mState = { board:Array(24).fill(null), p1Hand:9, p2Hand:9, turn:'P1', phase:'PLACE', sel:null, winner:null };
+  drawMills();
+}
+function formsMill(b, idx, side) { return MILLS.some(m => m.includes(idx) && m.every(n => b[n]===side)); }
+function canAct(b, side, hand) {
+  if (hand > 0) return true;
+  const cnt = b.filter(x=>x===side).length;
+  if (cnt < 3) return false;
+  if (cnt === 3) return b.some(x=>x===null);
+  return b.some((x,i)=>x===side && ADJ[i].some(n=>b[n]===null));
+}
+function tapMillsNode(idx) {
+  if (!mState || mState.winner) return;
+  const oppMode = document.getElementById('mills-opponent').value;
+  if (oppMode === 'ai' && mState.turn === 'P2') return;
+  applyMillsTap(idx);
+  if (oppMode === 'ai' && mState.turn === 'P2' && !mState.winner) setTimeout(aiMillsTurn, 420);
+}
+function applyMillsTap(idx) {
+  const s = mState, side = s.turn, opp = side==='P1'?'P2':'P1';
+  if (s.phase === 'REMOVE') {
+    if (s.board[idx] !== opp) { sfx('bad'); return; }
+    const hasNonMill = s.board.some((x,i)=>x===opp && !formsMill(s.board,i,opp));
+    if (hasNonMill && formsMill(s.board, idx, opp)) { sfx('bad'); toast('Remove non-mill piece first!'); return; }
+    s.board[idx] = null; sfx('mill');
+    finishMillsTurn(); return;
+  }
+  const hand = side==='P1' ? s.p1Hand : s.p2Hand;
+  if (hand > 0) {
+    if (s.board[idx] !== null) { sfx('bad'); return; }
+    s.board[idx] = side;
+    if (side==='P1') s.p1Hand--; else s.p2Hand--;
+    sfx(side==='P1'?'p1':'p2');
+    if (formsMill(s.board, idx, side)) { s.phase = 'REMOVE'; sfx('mill'); drawMills(); return; }
+    finishMillsTurn();
+  } else {
+    const cnt = s.board.filter(x=>x===side).length;
+    if (s.board[idx] === side) { s.sel = idx; sfx('click'); drawMills(); return; }
+    if (s.sel !== null && s.board[idx] === null && (cnt === 3 || ADJ[s.sel].includes(idx))) {
+      s.board[idx] = side; s.board[s.sel] = null; s.sel = null;
+      sfx(side==='P1'?'p1':'p2');
+      if (formsMill(s.board, idx, side)) { s.phase = 'REMOVE'; sfx('mill'); drawMills(); return; }
+      finishMillsTurn();
+    } else sfx('bad');
+  }
+}
+function finishMillsTurn() {
+  const s = mState, next = s.turn==='P1'?'P2':'P1';
+  const nextHand = next==='P1'?s.p1Hand:s.p2Hand;
+  if (!canAct(s.board, next, nextHand)) {
+    s.winner = s.turn; s.phase = 'DONE';
+    const p1Won = s.winner === 'P1';
+    const cDelta = p1Won ? (millsStake===0?15:millsStake) : -Math.min(millsStake, state.coins);
+    state.coins = Math.max(0, state.coins + cDelta);
+    state.points += p1Won ? (millsVip?40:20) : 5;
+    save(); sfx(p1Won?'win':'lose');
+    toast(p1Won ? `Victory! +${cDelta} Coins` : 'Defeat! +5 Reward Pts');
+  } else {
+    s.turn = next; s.phase = nextHand>0 ? 'PLACE' : 'MOVE';
+  }
+  drawMills();
+}
+function aiMillsTurn() {
+  if (!mState || mState.winner || mState.turn !== 'P2') return;
+  const s = mState;
+  if (s.phase === 'REMOVE') {
+    const targets = s.board.map((x,i)=>x==='P1'?i:-1).filter(i=>i>=0);
+    const nonMill = targets.filter(i=>!formsMill(s.board,i,'P1'));
+    const pick = (nonMill.length?nonMill:targets)[0];
+    if (pick !== undefined) applyMillsTap(pick);
+    return;
+  }
+  if (s.p2Hand > 0) {
+    const empty = s.board.map((x,i)=>x===null?i:-1).filter(i=>i>=0);
+    const pick = empty.find(i=>{const t=[...s.board];t[i]='P2';return formsMill(t,i,'P2');})
+      ?? empty.find(i=>{const t=[...s.board];t[i]='P1';return formsMill(t,i,'P1');})
+      ?? empty[Math.floor(Math.random()*empty.length)];
+    if (pick !== undefined) applyMillsTap(pick);
+  } else {
+    const mine = s.board.map((x,i)=>x==='P2'?i:-1).filter(i=>i>=0);
+    for (const from of mine) {
+      const dests = (mine.length===3 ? s.board.map((x,i)=>x===null?i:-1).filter(i=>i>=0) : ADJ[from].filter(n=>s.board[n]===null));
+      if (dests.length) { s.sel = from; applyMillsTap(dests[0]); return; }
+    }
+  }
+  if (mState.turn === 'P2' && mState.phase === 'REMOVE') setTimeout(aiMillsTurn, 380);
+}
+function drawMills() {
+  const svg = document.getElementById('mills-svg');
+  const lineCol = millsVip ? '#FACC15' : '#22D3EE';
+  let html = EDGES.map(([a,b])=>`<line x1="${COORDS[a][0]}" y1="${COORDS[a][1]}" x2="${COORDS[b][0]}" y2="${COORDS[b][1]}" stroke="${lineCol}" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round"/>`).join('');
+  COORDS.forEach(([x,y], i) => {
+    const o = mState.board[i];
+    const sel = mState.sel === i;
+    html += `<circle cx="${x}" cy="${y}" r="6" fill="${lineCol}" opacity="0.65"/>`;
+    if (o) {
+      const fill = o==='P1' ? '#22D3EE' : '#FACC15';
+      if (sel) html += `<circle cx="${x}" cy="${y}" r="22" fill="${fill}" opacity="0.35"/>`;
+      html += `<circle cx="${x}" cy="${y}" r="15" fill="${fill}" stroke="#070B19" stroke-width="2"/>`;
+    }
+    html += `<circle class="node-hit" cx="${x}" cy="${y}" r="22" fill="transparent" onclick="tapMillsNode(${i})"/>`;
+  });
+  svg.innerHTML = html;
+  const st = mState.winner ? (mState.winner==='P1'?'🏆 VICTORY!':'Opponent Wins') :
+    (mState.phase==='REMOVE' ? `🔥 ${mState.turn}: Remove Opponent Piece!` : `${mState.turn} Turn • Hand P1:${mState.p1Hand} P2:${mState.p2Hand}`);
+  document.getElementById('mills-status').textContent = st;
+}
+
+// --- Arcade Games ---
+function openArcade(kind) {
+  bgmChannel = 'arcade'; showTab('arcade');
+  const body = document.getElementById('arcade-body');
+  if (kind==='ttt') {
+    document.getElementById('arcade-title').textContent = 'Tic-Tac-Toe Royal';
+    let cells = Array(9).fill(''), done=false;
+    const renderTTT = () => {
+      body.innerHTML = `<div class="ttt-grid">${cells.map((v,i)=>`<button class="ttt-cell" onclick="window._ttt(${i})">${v}</button>`).join('')}</div><button class="btn btn-outline" onclick="openArcade('ttt')">New Round</button>`;
+    };
+    const win = b => [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].find(l=>b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]]);
+    window._ttt = i => {
+      if (done || cells[i]) return;
+      cells[i]='X'; sfx('p1');
+      if (win(cells)) { done=true; state.coins+=15; state.points+=20; save(); sfx('win'); toast('You Win! +15 Coins'); renderTTT(); return; }
+      const emp = cells.map((v,idx)=>v===''?idx:-1).filter(x=>x>=0);
+      if (!emp.length) { done=true; state.points+=10; save(); toast('Draw!'); renderTTT(); return; }
+      cells[emp[Math.floor(Math.random()*emp.length)]]='O'; sfx('p2');
+      if (win(cells)) { done=true; state.points+=5; save(); sfx('lose'); toast('AI Wins!'); }
+      renderTTT();
+    };
+    renderTTT();
+  } else if (kind==='dice') {
+    document.getElementById('arcade-title').textContent = 'Neon Dice Duel';
+    body.innerHTML = `<div style="font-size:2rem;margin:16px 0" id="dice-res">🎲 ? vs ?</div><button class="btn btn-gold" onclick="window._roll()">ROLL 2D6 NOW</button>`;
+    window._roll = () => {
+      const y = (1+Math.floor(Math.random()*6))+(1+Math.floor(Math.random()*6));
+      const d = (1+Math.floor(Math.random()*6))+(1+Math.floor(Math.random()*6));
+      document.getElementById('dice-res').textContent = `🎲 You: ${y} vs Dealer: ${d}`;
+      if (y>d) { state.coins+=15; state.points+=20; sfx('win'); toast('You Win! +15 Coins'); }
+      else if (y===d) { state.points+=10; sfx('click'); toast('Tie! +10 Pts'); }
+      else { state.points+=5; sfx('lose'); toast('Dealer Wins! +5 Pts'); }
+      save();
+    };
+  } else {
+    document.getElementById('arcade-title').textContent = 'Cyber Memory Grid';
+    const syms = ['◆','★','▲','●','✦','❖'];
+    let cards = [...syms,...syms].sort(()=>Math.random()-0.5), matched=new Set(), open=[];
+    const renderMem = () => {
+      body.innerHTML = `<div class="mem-grid">${cards.map((s,i)=>{const up=matched.has(i)||open.includes(i);return `<button class="mem-tile ${matched.has(i)?'done':up?'open':''}" onclick="window._mem(${i})">${up?s:'VR'}</button>`;}).join('')}</div>`;
+    };
+    window._mem = i => {
+      if (matched.has(i)||open.includes(i)||open.length>=2) return;
+      sfx('click'); open.push(i); renderMem();
+      if (open.length===2) {
+        const [a,b]=open;
+        if (cards[a]===cards[b]) {
+          matched.add(a); matched.add(b); open=[]; sfx('mill');
+          if (matched.size===12) { state.coins+=15; state.points+=25; save(); sfx('win'); toast('Board Cleared! +15 Coins'); }
+          renderMem();
+        } else setTimeout(()=>{ open=[]; renderMem(); }, 550);
+      }
+    };
+    renderMem();
+  }
+}
+
+renderPackages();
+applyLanguage(state.lang);
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "VR Arena",
+  "description": "VR ORGANISATION gaming platform with Mills (Nine Men's Morris), Neon Arcade mini-games, immersive adaptive music & SFX engine, animated game board & coin wallet, and full admin management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
